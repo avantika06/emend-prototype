@@ -1,0 +1,806 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Emend: clickable prototype</title>
+<style>
+html,body{margin:0;height:100%;background:#e9ebef}
+#stage{margin:0 auto;position:relative;overflow:hidden}
+
+body{margin:0}
+sc-if,sc-for{display:contents}
+.app{position:relative;width:1280px;height:800px;box-sizing:border-box;background:#f5f6f8;color:#1b1f24;font:14px/1.45 Inter,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+.top{height:56px;flex-shrink:0;background:#fff;border-bottom:1px solid #d9dde3;display:flex;align-items:center;gap:18px;padding:0 28px}
+.logo{font-weight:700;font-size:19px;letter-spacing:-.2px}
+.nav{display:flex;gap:4px}
+.navbtn{padding:8px 14px;border-radius:0;border:0;border-bottom:2px solid transparent;background:none;color:#3d4651;font:500 14px Inter,system-ui,sans-serif;cursor:pointer}
+.navbtn:hover{background:#f5f6f8}
+.navbtn.on{background:transparent;border-bottom-color:#1a4f9e;color:#1a4f9e;font-weight:600}
+.ctx{margin-left:auto;color:#5d6673;font-size:13px}
+.demo{font-size:12px;background:#fff4de;color:#7a4a00;border:1px solid #f0cf94;padding:3px 8px;border-radius:4px;white-space:nowrap}
+.main{flex:1;min-height:0;padding:20px 28px;display:flex}
+.scr{flex:1;min-width:0;min-height:0;display:flex;gap:20px}
+.rs{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #d9dde3;border-radius:6px;padding:9px 12px;margin:8px 0 10px;background:#fafbfc}
+.foot{flex-shrink:0;padding:9px 28px;border-top:1px solid #d9dde3;background:#fff;color:#5d6673;font-size:12.5px}
+.card{background:#fff;border:1px solid #d9dde3;border-radius:6px;padding:18px 20px;box-sizing:border-box;min-height:0;min-width:0;display:flex;flex-direction:column}
+h2{margin:0 0 4px;font-size:20px;letter-spacing:-.2px}
+h3{margin:0 0 8px;font-size:14px}
+.muted{color:#5d6673}.small{font-size:12.5px}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.7}
+.chip{display:inline-block;padding:2px 7px;border-radius:4px;font-size:12px;font-weight:600;border:1px solid;white-space:nowrap}
+.llm{background:#edf2f9;color:#1d4f98;border-color:#bccde6}
+.code{background:#ecf4ef;color:#1f6b41;border-color:#bcd9c7}
+.per{background:#f9f1e0;color:#8a5200;border-color:#e6cfa0}
+.gry{background:#f0f1f3;color:#444c57;border-color:#ccd1d8}
+.red{background:#fbeaea;color:#9b1c1c;border-color:#ebc0c0}
+.btn{display:inline-block;padding:9px 16px;border-radius:6px;border:1px solid #c4cad2;background:#fff;font:600 13.5px Inter,system-ui,sans-serif;color:#1b1f24;cursor:pointer}
+.btn:hover:not(:disabled){background:#f4f6f9}
+.btn.pri{background:#1a4f9e;border-color:#1a4f9e;color:#fff}
+.btn.pri:hover:not(:disabled){background:#163f7e}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.link{background:none;border:0;padding:0;color:#1a4f9e;font:inherit;font-weight:600;cursor:pointer;text-decoration:underline}
+select{font:500 13.5px Inter,system-ui,sans-serif;padding:7px 10px;border:1px solid #c4cad2;border-radius:8px;background:#fff;color:#1b1f24}
+.quote{background:#f4f6f9;border-left:3px solid #9aa6b5;padding:10px 12px;border-radius:4px}
+.warn{background:#fbf5e8;border:1px solid #e8d6a8;color:#5f3a00;border-radius:8px;padding:10px 12px}
+.ok{background:#ecf4ef;border:1px solid #bcd9c7;color:#174d2f;border-radius:8px;padding:10px 12px}
+.row{display:flex;align-items:center;gap:8px}
+.scroll{overflow:auto;min-height:0;flex:1}
+.hdrg{display:grid;gap:10px;padding:8px 10px;border-bottom:1px solid #d9dde3;font-size:12px;color:#5d6673;font-weight:600}
+.rowg{display:grid;gap:10px;align-items:start;padding:9px 10px;border:0;border-bottom:1px solid #eceef1;width:100%;box-sizing:border-box;background:none;font:inherit;color:inherit;text-align:left}
+button.rowg{cursor:pointer}
+button.rowg:hover{background:#f4f6f9}
+.rowg.sel,button.rowg.sel{background:#eef3fc}
+.rowg.dim{color:#5d6673}
+.item{display:block;width:100%;box-sizing:border-box;text-align:left;border:1px solid #d9dde3;border-radius:6px;padding:10px 13px;margin-bottom:9px;background:#fff;font:inherit;color:inherit;cursor:pointer}
+.item:hover{background:#f4f6f9}
+.item.sel{border-color:#1a4f9e;background:#eef3fc}
+.seg{height:14px}
+.drawer{position:absolute;top:56px;right:0;bottom:0;width:380px;background:#fff;border-left:1px solid #d9dde3;box-shadow:-6px 0 18px rgba(20,30,50,.08);padding:16px 18px;box-sizing:border-box;display:flex;flex-direction:column;z-index:4}
+.toast{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);background:#1b1f24;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:6;max-width:700px}
+
+</style></head><body>
+<div id="stage"><div id="mount"></div></div>
+<template id="tpl">
+<div class="app">
+ <div class="top">
+  <div class="logo">Emend</div>
+  <div class="nav">
+   <sc-for list="{{ nav }}" as="n" hint-placeholder-count="5">
+    <button type="button" class="{{ n.cls }}" onClick="{{ n.go }}">{{ n.label }}</button>
+   </sc-for>
+  </div>
+  <div class="ctx">DEMO-001 &middot; Protocols v1.0 and v2.0 &middot; Snapshot 2026-11-30</div>
+  <div class="demo">Synthetic demo data</div>
+  <button class="btn" type="button" onClick="{{ toggleLog }}">Audit log ({{ logCount }})</button>
+ </div>
+
+ <div class="main">
+
+  <sc-if value="{{ isInputs }}" hint-placeholder-val="{{ true }}">
+  <div class="scr" style="flex-direction:column;gap:14px">
+   <sc-if value="{{ showHelp }}" hint-placeholder-val="{{ true }}">
+    <div class="warn row" style="justify-content:space-between;gap:16px">
+     <div><b>Clickable prototype with synthetic data.</b> Try this: on Rules, approve R-06 and publish Rule Set V1, then look at Coverage and Findings. Next, open Amendment, resolve the potentially stale rules and publish Rule Set V2.</div>
+     <button class="btn" type="button" onClick="{{ hideHelp }}">Hide</button>
+    </div>
+   </sc-if>
+   <div><h2>Set up a review</h2>
+   <div class="muted">Choose the protocol, the data schema and the data snapshot. The LLM drafts rules from the protocol. Nothing runs until a person approves the rules. <sc-if value="{{ helpClosed }}" hint-placeholder-val="{{ true }}"><button type="button" class="link" onClick="{{ openHelp }}">Demo guide</button></sc-if></div></div>
+   <div style="display:flex;gap:18px;flex:1;min-height:0">
+    <div class="card" style="flex:1.2">
+     <h3>1. Protocol</h3>
+     <div class="row" style="margin-bottom:10px"><span class="chip gry">PDF</span><b>DEMO-001_Protocol.pdf</b><span class="muted small">112 pages</span></div>
+     <div class="hdrg" style="grid-template-columns:120px 92px 1fr"><div>Version</div><div>Effective</div><div>Status</div></div>
+     <div class="rowg" style="grid-template-columns:120px 92px 1fr"><div><b>1.0</b></div><div>2026-01-15</div><div><span class="chip gry">Original</span></div></div>
+     <div class="rowg" style="grid-template-columns:120px 92px 1fr"><div><b>2.0</b> <span class="muted small">Amendment 1</span></div><div>2026-06-01</div><div><span class="chip gry" style="white-space:normal">Loaded for amendment review</span></div></div>
+     <div style="margin-top:16px"><button class="btn" type="button" onClick="{{ uploadDemo }}">Upload protocol or amendment</button></div>
+    </div>
+    <div class="card" style="flex:1">
+     <h3>2. Data schema</h3>
+     <div class="muted" style="margin-bottom:10px">SDTM tables and variables. Rules name the data they need, and the schema ties each one to a column.</div>
+     <div class="row" style="flex-wrap:wrap;margin-bottom:12px"><span class="chip gry">DM</span><span class="chip gry">SV</span><span class="chip gry">EX</span><span class="chip gry">LB</span><span class="chip gry">DS</span><span class="chip gry">EG</span></div>
+     <div class="quote small">Example: &ldquo;age at screening&rdquo; maps to <span class="mono">DM.AGE</span></div>
+    </div>
+    <div class="card" style="flex:1">
+     <h3>3. Data snapshot</h3>
+     <div style="margin-bottom:4px"><b>Snapshot 2026-11-30</b></div>
+     <div class="muted" style="margin-bottom:14px">48 subjects &middot; 6 tables</div>
+     <div class="muted small">Previous snapshot: 2026-10-31</div>
+     <div style="margin-top:16px"><button class="btn" type="button" onClick="{{ snapshotDemo }}">Add a new snapshot</button></div>
+    </div>
+   </div>
+   <div class="card" style="flex-direction:row;align-items:center;gap:18px">
+    <div style="flex:1"><div class="row"><span class="chip llm">LLM drafts</span><span class="chip per">You decide</span></div>
+    <div class="muted" style="margin-top:6px">The LLM reads the protocol and drafts each rule as a structured record with the exact protocol text and section. You review every one before anything runs.</div></div>
+    <button class="btn pri" type="button" disabled="{{ drafting }}" onClick="{{ draftRules }}">{{ draftLabel }}</button>
+   </div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ isRules }}" hint-placeholder-val="{{ false }}">
+  <div class="scr">
+   <div class="card" style="flex:1.6">
+    <div class="row" style="justify-content:space-between"><div><h2>Review drafted rules</h2>
+    <div class="muted">Click a rule to see the protocol sentence it came from.</div></div><span class="chip llm">AI drafts</span></div>
+    <div class="muted small" style="margin:10px 0 0">{{ nApproved }} approved &middot; {{ nEdited }} edited &middot; {{ nNeeds }} need review &middot; {{ nRejected }} rejected &middot; {{ nTotal }} rules</div>
+    <div class="rs"><div><b>Rule Set V1</b> <span class="{{ rs1.cls }}">{{ rs1.text }}</span><div class="muted small" style="margin-top:2px">{{ rs1.hint }}</div></div><button class="btn pri" type="button" disabled="{{ rs1.off }}" onClick="{{ rs1.publish }}">{{ rs1.label }}</button></div>
+    <div class="hdrg" style="grid-template-columns:86px 1fr 104px 44px 44px 108px"><div>ID</div><div>Rule</div><div>Type</div><div>Sec.</div><div>Ver.</div><div>Status</div></div>
+    <div class="scroll">
+     <sc-for list="{{ ruleRows }}" as="r" hint-placeholder-count="6">
+      <button type="button" class="{{ r.rowCls }}" style="grid-template-columns:86px 1fr 104px 44px 44px 108px" onClick="{{ r.pick }}">
+       <div><b>{{ r.label }}</b></div><div>{{ r.title }}</div><div>{{ r.type }}</div><div>{{ r.sec }}</div><div>{{ r.verText }}</div><div><span class="{{ r.chipCls }}">{{ r.chipText }}</span></div>
+      </button>
+     </sc-for>
+    </div>
+   </div>
+   <div class="card" style="flex:1;gap:11px;overflow:auto">
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">{{ sel.label }}</h2><span class="{{ sel.chipCls }}">{{ sel.chipText }}</span></div>
+    <div><h3>Protocol text</h3><div class="quote">{{ sel.protoText }}<div class="muted small" style="margin-top:4px">{{ sel.secPage }}</div></div></div>
+    <div><h3>Drafted rule</h3>
+     <div class="mono" style="background:#f4f6f9;border-radius:8px;padding:10px 12px">
+      <sc-for list="{{ sel.lines }}" as="ln" hint-placeholder-count="3"><div>{{ ln.l }}</div></sc-for>
+     </div></div>
+    <sc-if value="{{ sel.hasAssumption }}" hint-placeholder-val="{{ true }}">
+     <div class="warn small"><b>Assumption to confirm.</b> {{ sel.assumption }}</div>
+    </sc-if>
+    <sc-if value="{{ sel.isEditing }}" hint-placeholder-val="{{ false }}">
+     <div style="display:flex;flex-direction:column;gap:6px">
+      <div class="small"><b>{{ sel.plabel }}</b></div>
+      <div class="row" style="flex-wrap:wrap" role="group" aria-label="Choose a value">
+       <sc-for list="{{ sel.opts }}" as="o" hint-placeholder-count="3"><button type="button" class="{{ o.cls }}" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}">{{ o.v }}</button></sc-for>
+      </div>
+      <div class="muted small">The rule text above updates as you change this. Saving marks the rule as edited by you.</div>
+     </div>
+    </sc-if>
+    <div class="row" style="margin-top:auto;flex-wrap:wrap">
+     <sc-if value="{{ sel.isEditing }}" hint-placeholder-val="{{ false }}">
+      <button class="btn pri" type="button" onClick="{{ sel.save }}">Save changes</button>
+      <button class="btn" type="button" onClick="{{ sel.cancel }}">Cancel</button>
+     </sc-if>
+     <sc-if value="{{ sel.notEditing }}" hint-placeholder-val="{{ true }}">
+      <button class="btn pri" type="button" disabled="{{ sel.approveOff }}" onClick="{{ sel.approve }}">Approve</button>
+      <button class="btn" type="button" onClick="{{ sel.edit }}">Edit</button>
+      <button class="btn" type="button" disabled="{{ sel.rejectOff }}" onClick="{{ sel.reject }}">Reject</button>
+      <button class="btn" type="button" style="margin-left:auto" onClick="{{ goCoverage }}">Next: coverage</button>
+     </sc-if>
+    </div>
+   </div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ isCoverage }}" hint-placeholder-val="{{ false }}">
+  <div class="scr">
+   <div class="card" style="flex:1.8">
+    <h2>Coverage map</h2>
+    <div class="muted">Every requirement the AI extracted from the protocols, and where it stands. It updates as you review rules.</div>
+    <div class="row" style="margin:12px 0 6px;gap:0;height:14px;border-radius:7px;overflow:hidden">
+     <sc-for list="{{ bar }}" as="b" hint-placeholder-count="4"><div class="seg" style="width:{{ b.w }};background:{{ b.c }}"></div></sc-for>
+    </div>
+    <div class="row small" style="margin-bottom:6px;flex-wrap:wrap"><span class="chip code">{{ cCovered }} covered by approved rule</span><span class="chip per">{{ cClarify }} need clarification</span><span class="chip gry">{{ cNot }} not checkable from available data</span><span class="muted">{{ cTotal }} requirements</span></div>
+    <div class="row" style="margin:6px 0 4px">
+     <sc-for list="{{ filters }}" as="f" hint-placeholder-count="4"><button type="button" class="{{ f.cls }}" onClick="{{ f.go }}">{{ f.label }}</button></sc-for>
+    </div>
+    <div class="hdrg" style="grid-template-columns:1.2fr 40px 210px 1.2fr"><div>Requirement</div><div>Sec.</div><div>Status</div><div>Reason or rule</div></div>
+    <div class="scroll">
+     <sc-for list="{{ covRows }}" as="c" hint-placeholder-count="6">
+      <div class="rowg" style="grid-template-columns:1.2fr 40px 210px 1.2fr">
+       <div>{{ c.req }}</div><div>{{ c.sec }}</div><div><span class="{{ c.chipCls }}">{{ c.chipText }}</span></div>
+       <div>{{ c.reason }}
+        <sc-if value="{{ c.hasRule }}" hint-placeholder-val="{{ false }}"> <button type="button" class="link" onClick="{{ c.goRule }}">{{ c.ruleLabel }}</button></sc-if>
+       </div>
+      </div>
+     </sc-for>
+    </div>
+   </div>
+   <div class="card" style="flex:1;gap:14px">
+    <h3 style="font-size:16px;margin:0">How to read the map</h3>
+    <div><span class="chip code">Covered by approved rule</span><div class="muted" style="margin-top:4px">An approved rule covers this requirement. After an amendment, a rule can be marked potentially stale in the reason.</div></div>
+    <div><span class="chip per">Needs clarification</span><div class="muted" style="margin-top:4px">No approved rule covers it yet: a rule waits for review or was rejected, a new requirement has no rule, or the wording is ambiguous.</div></div>
+    <div><span class="chip gry">Not checkable from available data</span><div class="muted" style="margin-top:4px">The snapshot does not hold the data, or it needs clinical judgment.</div></div>
+    <div class="warn small"><b>Limit.</b> A requirement the AI never extracted does not appear here. The evaluation measures how often that happens.</div>
+   </div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ isFindings }}" hint-placeholder-val="{{ false }}">
+  <sc-if value="{{ fHas }}" hint-placeholder-val="{{ true }}">
+  <div class="scr">
+   <div class="card" style="flex:1.05">
+    <h2>Findings</h2><div class="muted small" style="margin-bottom:10px">Snapshot 2026-11-30 &middot; Active Rule Set {{ activeName }} &middot; <b>{{ nFlagged }}</b> findings requiring reviewer confirmation</div>
+    <div class="scroll">
+     <sc-for list="{{ findRows }}" as="f" hint-placeholder-count="5">
+      <button type="button" class="{{ f.cls }}" onClick="{{ f.pick }}">
+       <div class="row" style="justify-content:space-between"><b>{{ f.id }} &middot; {{ f.subj }}</b><span class="{{ f.chipCls }}">{{ f.chipText }}</span></div>
+       <div class="small">{{ f.summary }}</div>
+      </button>
+     </sc-for>
+    </div>
+   </div>
+   <div class="card" style="flex:1.5;gap:10px;overflow:auto">
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">{{ fd.id }} &middot; {{ fd.title }}</h2><span class="{{ fd.chipCls }}">{{ fd.chipText }}</span></div>
+    <div class="quote small">{{ fd.protoText }}<div class="muted" style="margin-top:2px">{{ fd.ruleLine }}</div></div>
+    <div class="hdrg" style="grid-template-columns:1fr 1.6fr 1fr 60px;padding:6px 10px"><div>Subject</div><div>Value</div><div>Date</div><div>Table</div></div>
+    <div class="rowg" style="grid-template-columns:1fr 1.6fr 1fr 60px"><div>{{ fd.subj }}</div><div><b>{{ fd.val }}</b></div><div>{{ fd.date }}</div><div>{{ fd.tbl }}</div></div>
+    <div class="muted small">{{ fd.enrollLine }}</div>
+    <sc-if value="{{ fd.isHeld }}" hint-placeholder-val="{{ false }}"><div class="warn small"><b>Held.</b> {{ fd.reason }}</div></sc-if>
+    <sc-if value="{{ fd.isClear }}" hint-placeholder-val="{{ false }}"><div class="ok small"><b>Not flagged.</b> {{ fd.reason }}</div></sc-if>
+    <sc-if value="{{ fd.isFlagged }}" hint-placeholder-val="{{ true }}">
+     <div>
+      <div class="row" style="margin-bottom:5px"><h3 style="margin:0">Drafted query</h3><span class="chip llm">AI wording</span></div>
+      <div class="quote">{{ fd.query }}</div>
+      <sc-if value="{{ fd.editQ }}" hint-placeholder-val="{{ false }}">
+       <div class="row" style="margin-top:8px;flex-wrap:wrap" role="group" aria-label="Query wording"><b class="small">Wording</b>
+       <sc-for list="{{ fd.wordOpts }}" as="o" hint-placeholder-count="2"><button type="button" class="{{ o.cls }}" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}">{{ o.label }}</button></sc-for></div>
+      </sc-if>
+      <sc-if value="{{ fd.qRej }}" hint-placeholder-val="{{ false }}"><div class="warn small" style="margin-top:8px">Query rejected. Nothing will be exported for this finding until you undo that.</div></sc-if>
+     </div>
+     <sc-if value="{{ fd.dismissing }}" hint-placeholder-val="{{ false }}">
+      <div class="warn" style="display:flex;flex-direction:column;gap:8px">
+       <div class="small"><b>Why are you dismissing this finding?</b> The reason goes to the audit log.</div>
+       <div class="row" style="flex-wrap:wrap" role="group" aria-label="Dismiss reason">
+        <sc-for list="{{ fd.reasons }}" as="o" hint-placeholder-count="3"><button type="button" class="{{ o.cls }}" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}">{{ o.label }}</button></sc-for>
+       </div>
+       <div class="row"><button class="btn pri" type="button" onClick="{{ fd.confirmDismiss }}">Confirm dismiss</button><button class="btn" type="button" onClick="{{ fd.cancelDismiss }}">Cancel</button></div>
+      </div>
+     </sc-if>
+     <sc-if value="{{ fd.canQuery }}" hint-placeholder-val="{{ true }}">
+      <div class="row" style="flex-wrap:wrap">
+       <button class="btn pri" type="button" disabled="{{ fd.qRej }}" onClick="{{ fd.approveQ }}">Approve for export</button>
+       <button class="btn" type="button" onClick="{{ fd.toggleEdit }}">Edit</button>
+       <button class="btn" type="button" onClick="{{ fd.toggleRej }}">{{ fd.rejLabel }}</button>
+       <button class="btn" type="button" onClick="{{ fd.startDismiss }}">Dismiss finding</button>
+      </div>
+      <div class="muted small">Approved queries are available for export, never sent automatically.</div>
+     </sc-if>
+     <sc-if value="{{ fd.isApproved }}" hint-placeholder-val="{{ false }}">
+      <div class="row" style="flex-wrap:wrap"><button class="btn pri" type="button" onClick="{{ fd.exportQ }}">Export query</button><span class="muted small">Approved. Exporting makes the query available outside Emend. Nothing is sent automatically.</span></div>
+     </sc-if>
+     <sc-if value="{{ fd.isExported }}" hint-placeholder-val="{{ false }}">
+      <div class="row"><button class="btn pri" type="button" onClick="{{ fd.markAnswered }}">Mark as answered</button><span class="muted small">Use this when a follow-up response has been received through the downstream query workflow.</span></div>
+     </sc-if>
+     <sc-if value="{{ fd.isAnswered }}" hint-placeholder-val="{{ false }}">
+      <div class="row"><button class="btn pri" type="button" onClick="{{ fd.close }}">Close finding</button><button class="btn" type="button" onClick="{{ fd.reopen }}">Reopen</button></div>
+     </sc-if>
+     <sc-if value="{{ fd.isDone }}" hint-placeholder-val="{{ false }}">
+      <div class="row"><button class="btn" type="button" onClick="{{ fd.reopen }}">Reopen</button><span class="muted small">On a new snapshot, the same problem is matched to this finding and not raised twice.</span></div>
+     </sc-if>
+    </sc-if>
+    <div style="margin-top:auto"><h3>History</h3>
+     <sc-for list="{{ fd.hist }}" as="h" hint-placeholder-count="2"><div class="small muted">{{ h.t }}</div></sc-for>
+    </div>
+    <div class="row"><button class="btn" type="button" style="margin-left:auto" onClick="{{ goAmendment }}">Next: amendment</button></div>
+   </div>
+  </div>
+  </sc-if>
+  <sc-if value="{{ fNone }}" hint-placeholder-val="{{ false }}">
+  <div class="scr"><div class="card" style="flex:1;align-items:flex-start;gap:10px">
+   <h2>No published rule set yet</h2>
+   <div class="muted">Findings come only from a published Rule Set. Review the drafted rules, then publish Rule Set V1 on the Rules screen.</div>
+   <button class="btn pri" type="button" onClick="{{ goRules }}">Go to Rules</button>
+  </div></div>
+  </sc-if>
+  </sc-if>
+
+  <sc-if value="{{ isAmendment }}" hint-placeholder-val="{{ false }}">
+  <div class="scr">
+   <div class="card" style="flex:1.7">
+    <div class="row" style="justify-content:space-between"><div><h2>Amendment impact: version 2.0</h2><div class="muted">Effective 2026-06-01</div></div>
+    <div class="row"><span class="chip llm">LLM proposes changes</span><span class="chip code">Code links impact</span></div></div>
+    <div class="row" style="margin:10px 0 6px;flex-wrap:wrap"><span class="chip gry">3 changed</span><span class="chip gry">1 removed</span><span class="chip gry">2 new</span><span class="chip red">{{ aStale }} potentially stale</span><span class="chip per">{{ aWaiting }} waiting for approval</span><span class="chip code">{{ aDone }} resolved</span></div>
+    <div class="hdrg" style="grid-template-columns:70px 1.2fr 1.4fr 200px"><div>Change</div><div>Requirement</div><div>Before and after</div><div>Rule and action</div></div>
+    <div class="scroll">
+     <sc-for list="{{ amRows }}" as="a" hint-placeholder-count="6">
+      <div class="rowg" style="grid-template-columns:70px 1.2fr 1.4fr 200px;align-items:center">
+       <div>{{ a.kind }}</div><div>{{ a.req }}</div><div>{{ a.ba }}</div>
+       <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start">
+        <div class="row"><b>{{ a.rid }}</b><span class="{{ a.chipCls }}">{{ a.chipText }}</span></div>
+        <sc-if value="{{ a.showAct }}" hint-placeholder-val="{{ false }}"><button class="btn" type="button" style="padding:5px 12px" onClick="{{ a.act }}">{{ a.actLabel }}</button></sc-if>
+       </div>
+      </div>
+     </sc-for>
+    </div>
+    <div class="muted small" style="margin-top:8px">A rule is potentially stale when its cited evidence no longer matches the amended protocol. A reviewer determines whether the rule requires an update. Updating drafts a version 2.0 rule that you then review on the Rules screen.</div>
+    <div class="rs" style="margin-top:auto"><div><b>Rule Set V2</b> <span class="{{ rs2.cls }}">{{ rs2.text }}</span><div class="muted small" style="margin-top:2px">{{ rs2.hint }}</div></div><button class="btn pri" type="button" disabled="{{ rs2.off }}" onClick="{{ rs2.publish }}">{{ rs2.label }}</button></div>
+   </div>
+   <div class="card" style="flex:1;gap:11px;overflow:auto">
+    <div class="row" style="justify-content:space-between"><h3 style="margin:0;font-size:16px">Illustrative version-impact mapping</h3><span class="chip code">Code maps</span></div>
+    <div class="muted">Mapping uses the simulated amendment effective date. Real site approval and transition rules are outside this prototype.</div>
+    <div class="row" style="flex-wrap:wrap"><span class="chip gry">31 potentially affected records mapped to V1</span><span class="chip gry">17 potentially affected records mapped to V2</span></div>
+    <div class="hdrg" style="grid-template-columns:1.2fr 1.2fr 70px"><div>Subject</div><div>Record date</div><div>Mapped to</div></div>
+    <div class="rowg" style="grid-template-columns:1.2fr 1.2fr 70px"><div>DEMO-1002</div><div>2026-03-02</div><div><b>V1</b></div></div>
+    <div class="rowg" style="grid-template-columns:1.2fr 1.2fr 70px"><div>DEMO-1030</div><div>2026-06-12</div><div><b>V2</b></div></div>
+    <div class="rowg" style="grid-template-columns:1.2fr 1.2fr 70px"><div>DEMO-1041</div><div>2026-08-03</div><div><b>V2</b></div></div>
+    <div class="row" style="flex-wrap:wrap" role="group" aria-label="Try a record date"><b class="small">Try a record date</b>
+     <sc-for list="{{ enrollOpts }}" as="o" hint-placeholder-count="3"><button type="button" class="{{ o.cls }}" aria-pressed="{{ o.on }}" style="padding:6px 10px" onClick="{{ o.pick }}">{{ o.v }}</button></sc-for>
+     <span class="small">maps to <b>V{{ enrollVerNum }}</b></span></div>
+    <div class="quote small"><b>F-014 stays valid.</b> DEMO-1002 has a record date before 2026-06-01, so it maps to V1.</div>
+    <div class="quote small"><b>F-015 waits for the new rule.</b> DEMO-1030 maps to V2, so it is checked only once the Rule Set V2 age rule is approved and published.</div>
+    <div><h3 style="margin:6px 0 4px">Rule set history</h3>
+     <sc-for list="{{ rsHist }}" as="h" hint-placeholder-count="2"><div class="small"><b>{{ h.name }}</b> &middot; {{ h.text }}</div></sc-for></div>
+
+   </div>
+  </div>
+  </sc-if>
+
+ </div>
+ 
+
+ <sc-if value="{{ logOpen }}" hint-placeholder-val="{{ false }}">
+  <div class="drawer" role="dialog" aria-label="Audit log">
+   <div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">Audit log</h2><button class="btn" type="button" onClick="{{ toggleLog }}">Close</button></div>
+   <div class="muted small" style="margin-bottom:10px">Newest first. Each entry records who acted, when, and what changed.</div>
+   <div class="scroll">
+    <sc-if value="{{ logEmpty }}" hint-placeholder-val="{{ false }}"><div class="muted">Nothing yet. Approve, edit or reject a rule to see an entry here.</div></sc-if>
+    <sc-for list="{{ logRows }}" as="e" hint-placeholder-count="3">
+     <div class="rowg" style="grid-template-columns:1fr"><div class="small muted">{{ e.time }} &middot; Reviewer (you)</div><div>{{ e.text }}</div></div>
+    </sc-for>
+   </div>
+  </div>
+ </sc-if>
+
+ <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}"><div class="toast" role="status">{{ toast }}</div></sc-if>
+</div>
+</template>
+<script>
+
+class DCLogic {
+  constructor(){ this.state = {}; }
+  setState(p){ Object.assign(this.state, p); schedule(); }
+}
+let comp, tplRoot, mount, queued=false;
+function schedule(){ if(queued) return; queued=true; Promise.resolve().then(()=>{queued=false; render();}); }
+function lookup(path, scope){
+  const parts = path.trim().split('.');
+  let v = scope[parts[0]];
+  for (let i=1;i<parts.length && v!=null;i++) v = v[parts[i]];
+  return v;
+}
+const EXPR = /\{\{\s*([^}]*?)\s*\}\}/g;
+function interp(str, scope){
+  return str.replace(EXPR, (m, p) => { const v = lookup(p, scope); return v==null||v===false ? '' : String(v); });
+}
+function build(node, scope, out){
+  if (node.nodeType === 3){
+    out.appendChild(document.createTextNode(interp(node.nodeValue, scope))); return;
+  }
+  if (node.nodeType !== 1) return;
+  const tag = node.tagName.toLowerCase();
+  if (tag === 'sc-if'){
+    const m = node.getAttribute('value').match(/\{\{\s*([^}]*?)\s*\}\}/);
+    if (m && lookup(m[1], scope)) node.childNodes.forEach(c => build(c, scope, out));
+    return;
+  }
+  if (tag === 'sc-for'){
+    const list = lookup(node.getAttribute('list').match(/\{\{\s*([^}]*?)\s*\}\}/)[1], scope) || [];
+    const as = node.getAttribute('as');
+    list.forEach(item => { const s = Object.create(scope); s[as] = item; node.childNodes.forEach(c => build(c, s, out)); });
+    return;
+  }
+  const el = document.createElement(tag);
+  for (const a of node.attributes){
+    const n = a.name, raw = a.value;
+    if (n.startsWith('hint-')) continue;
+    const single = raw.match(/^\s*\{\{\s*([^}]*?)\s*\}\}\s*$/);
+    if (n === 'onclick' && single){
+      const fn = lookup(single[1], scope);
+      if (typeof fn === 'function') el.addEventListener('click', (e) => { e.preventDefault(); fn(e); });
+      continue;
+    }
+    if (single){
+      const v = lookup(single[1], scope);
+      if (n === 'disabled'){ if (v) el.setAttribute('disabled',''); continue; }
+      if (n.startsWith('aria-')){ el.setAttribute(n, String(!!v)); continue; }
+      if (v == null || v === false) continue;
+      el.setAttribute(n, String(v)); continue;
+    }
+    el.setAttribute(n, interp(raw, scope));
+  }
+  node.childNodes.forEach(c => build(c, scope, el));
+  out.appendChild(el);
+}
+function render(){
+  const scrolls = Array.from(mount.querySelectorAll('.scroll')).map(e => e.scrollTop);
+  const act = document.activeElement; const actLabel = act && act.textContent;
+  const frag = document.createDocumentFragment();
+  const vals = comp.renderVals();
+  tplRoot.childNodes.forEach(c => build(c, vals, frag));
+  mount.replaceChildren(frag);
+  mount.querySelectorAll('.scroll').forEach((e,i)=>{ if (scrolls[i]) e.scrollTop = scrolls[i]; });
+  fit();
+}
+function fit(){
+  const app = mount.querySelector('.app'); if(!app) return;
+  const s = Math.min(window.innerWidth/1280, window.innerHeight/800, 1.6);
+  app.style.transformOrigin = 'top left';
+  app.style.transform = 'scale(' + s + ')';
+  document.getElementById('stage').style.width = (1280*s)+'px';
+  document.getElementById('stage').style.height = (800*s)+'px';
+}
+window.addEventListener('resize', fit);
+window.addEventListener('DOMContentLoaded', () => {
+  tplRoot = document.getElementById('tpl').content;
+  mount = document.getElementById('mount');
+  comp = new Component();
+  render();
+});
+
+
+class Component extends DCLogic {
+
+  rdefs() {
+    return {
+      'R-01': { type: 'Range', sec: '4.1', page: { 1: 18, 2: 20 }, plabel: 'Upper age limit',
+        t: { 1: 'Participants must be 18 to 65 years old at screening.', 2: 'Participants must be 18 to 75 years old at screening.' },
+        opts: { 1: ['65', '70', '75'], 2: ['70', '75', '80'] },
+        title: (v) => 'Age at screening is 18 to ' + v,
+        lines: (v) => ['type: range check', 'data: DM.AGE at screening', 'allowed: 18 to ' + v] },
+      'R-02': { type: 'Threshold', sec: '4.2', page: { 1: 19 }, plabel: 'Minimum eGFR (mL/min)',
+        t: { 1: 'Participants must have an eGFR of 60 mL/min or higher at screening.' },
+        opts: { 1: ['50', '60', '70'] },
+        title: (v) => 'eGFR at screening is ' + v + ' or more',
+        lines: (v) => ['type: threshold check', 'data: LB.LBSTRESN where LBTESTCD is EGFR', 'allowed: ' + v + ' or more'] },
+      'R-03': { type: 'Date window', sec: '6.3', page: { 1: 33, 2: 35 }, plabel: 'Allowed gap in days',
+        t: { 1: 'Visit 2 takes place on Day 15, within 3 days either side.', 2: 'Visit 2 takes place on Day 15, within 5 days either side.' },
+        opts: { 1: ['12 to 18', '10 to 20'], 2: ['10 to 20', '12 to 18'] },
+        title: (v) => 'Visit 2 is ' + v + ' days after Visit 1',
+        lines: (v) => ['type: date window', 'data: SV.SVSTDTC for Visit 1 and Visit 2', 'allowed: ' + v + ' days between visits'] },
+      'R-04': { type: 'Maximum', sec: '8.1', page: { 1: 44, 2: 46 }, plabel: 'Daily dose limit (mg)',
+        t: { 1: 'The daily dose must not exceed 200 mg.', 2: 'The daily dose must not exceed 250 mg.' },
+        opts: { 1: ['200', '250'], 2: ['200', '250', '300'] },
+        title: (v) => 'Daily dose does not exceed ' + v + ' mg',
+        lines: (v) => ['type: maximum', 'data: EX.EXDOSE per day', 'allowed: ' + v + ' mg or less'] },
+      'R-05': { type: 'Date order', sec: '5.1', page: { 1: 27 }, plabel: 'Order of the two dates',
+        t: { 1: 'Informed consent must be signed before the first dose.' },
+        opts: { 1: ['before', 'on or before'] },
+        title: (v) => 'Consent date is ' + v + ' the first dose',
+        lines: (v) => ['type: date order', 'data: DS.DSSTDTC (consent), EX.EXSTDTC', 'allowed: consent date is ' + v + ' the first dose'] },
+      'R-06': { type: 'Conditional', sec: '5.4', page: { 1: 31 }, plabel: 'Age cutoff for child-bearing potential',
+        t: { 1: 'Women of child-bearing potential must have a negative pregnancy test before each dose.' },
+        opts: { 1: ['45', '50', '55'] },
+        assumption: (v) => 'The protocol does not define child-bearing potential. The draft uses age ' + v + ' or less.',
+        title: (v) => 'Women of child-bearing potential have a negative pregnancy test before each dose',
+        lines: (v) => ['type: conditional check', 'if: sex is F and age is ' + v + ' or less', 'then: negative pregnancy test before each dose', 'data: DM.SEX, DM.AGE, LB, EX.EXSTDTC'] },
+      'R-07': { type: 'Required', sec: '6.4', page: { 2: 36 }, plabel: 'Visit',
+        t: { 2: 'An ECG will be performed at Visit 3.' },
+        opts: { 2: ['Visit 3', 'Visit 4'] },
+        title: (v) => 'ECG is recorded at ' + v,
+        lines: (v) => ['type: required value', 'data: EG.EGDTC at ' + v, 'required: one ECG at ' + v] },
+      'R-08': { type: 'Required', sec: '6.7', page: { 2: 38 }, plabel: 'Week',
+        t: { 2: 'A follow-up call will be made at week 2.' },
+        opts: { 2: ['2', '3'] },
+        title: (v) => 'Follow-up call is recorded by week ' + v,
+        lines: (v) => ['type: required value', 'data: SV.SVSTDTC for the follow-up call', 'required: one call by week ' + v] }
+    };
+  }
+
+  fdefs() {
+    return [
+      { id: 'F-014', subj: 'DEMO-1002', rid: 'R-01', ver: 1, enrolled: '2026-03-02', title: 'Age is outside the protocol range', val: 'AGE 71', date: '2026-03-01', tbl: 'DM',
+        summary: (v) => 'Age 71 is outside 18 to ' + v + ' - R-01', breaks: (v) => 71 > Number(v), base: 'open',
+        hist: ['Raised 2026-11-30'],
+        qfull: (v) => 'Subject DEMO-1002 has an age of 71 recorded at screening. Protocol Section 4.1 requires participants to be 18 to ' + v + ' years old at screening. Please confirm the age, or the date of birth and screening date.',
+        qshort: (v) => 'DEMO-1002: age 71 at screening is outside 18 to ' + v + '. Please confirm the age or date of birth.' },
+      { id: 'F-015', subj: 'DEMO-1030', rid: 'R-01', ver: 2, enrolled: '2026-06-12', title: 'Age is outside the protocol range', val: 'AGE 79', date: '2026-06-11', tbl: 'DM',
+        summary: (v) => 'Age 79 is outside 18 to ' + v + ' - R-01 v2.0', breaks: (v) => 79 > Number(v), base: 'open',
+        hist: ['Raised 2026-11-30'],
+        qfull: (v) => 'Subject DEMO-1030 has an age of 79 recorded at screening. Protocol 2.0 Section 4.1 requires participants to be 18 to ' + v + ' years old at screening. Please confirm the age, or the date of birth and screening date.',
+        qshort: (v) => 'DEMO-1030: age 79 at screening is outside 18 to ' + v + '. Please confirm the age or date of birth.' },
+      { id: 'F-013', subj: 'DEMO-1003', rid: 'R-04', ver: 1, enrolled: '2026-03-20', title: 'Daily dose is above the protocol limit', val: 'EXDOSE 240 mg', date: '2026-04-14', tbl: 'EX',
+        summary: (v) => 'Dose 240 mg exceeds ' + v + ' mg - R-04', breaks: (v) => 240 > Number(v), base: 'open',
+        hist: ['Raised 2026-11-30'],
+        qfull: (v) => 'Subject DEMO-1003 has a daily dose of 240 mg recorded on 2026-04-14. Protocol Section 8.1 limits the daily dose to ' + v + ' mg. Please confirm the dose that was given.',
+        qshort: (v) => 'DEMO-1003: 240 mg on 2026-04-14 is above the ' + v + ' mg limit. Please confirm the dose.' },
+      { id: 'F-009', subj: 'DEMO-1011', rid: 'R-03', ver: 1, enrolled: '2026-04-25', title: 'Visit 2 is outside the allowed window', val: 'Visit 2 is 22 days after Visit 1', date: '2026-05-24', tbl: 'SV',
+        summary: (v) => 'Visit 2 is 22 days after Visit 1 - R-03', breaks: () => true, base: 'reopened',
+        hist: ['Raised 2026-10-31', 'Query exported 2026-11-02', 'Answered 2026-11-12', 'Closed 2026-11-15', 'Reopened 2026-11-30: the new snapshot still breaks the rule'],
+        qfull: (v) => 'Subject DEMO-1011 had Visit 2 on 2026-05-24, which is 22 days after Visit 1. Protocol Section 6.3 allows ' + v + ' days. Please confirm both visit dates.',
+        qshort: (v) => 'DEMO-1011: Visit 2 is 22 days after Visit 1 (allowed ' + v + '). Please confirm the visit dates.' },
+      { id: 'F-006', subj: 'DEMO-1021', rid: 'R-05', ver: 1, enrolled: '2026-04-02', title: 'Consent date is after the first dose', val: 'Consent 2026-04-09, first dose 2026-04-07', date: '2026-04-09', tbl: 'DS, EX',
+        summary: (v) => 'Consent date is after the first dose - R-05', breaks: () => true, base: 'answered',
+        hist: ['Raised 2026-10-31', 'Query exported 2026-11-02', 'Answered 2026-11-18: site confirmed the dates'],
+        qfull: (v) => 'Subject DEMO-1021 has a consent date of 2026-04-09 and a first dose on 2026-04-07. Protocol Section 5.1 requires consent ' + v + ' the first dose. Please confirm both dates.',
+        qshort: (v) => 'DEMO-1021: consent 2026-04-09 is after first dose 2026-04-07. Please confirm both dates.' },
+      { id: 'F-004', subj: 'DEMO-1005', rid: 'R-02', ver: 1, enrolled: '2026-02-15', title: 'eGFR is below the protocol minimum', val: 'LBSTRESN 52 mL/min', date: '2026-02-18', tbl: 'LB',
+        summary: (v) => 'eGFR 52 is below ' + v + ' - R-02', breaks: (v) => 52 < Number(v), base: 'closed',
+        hist: ['Raised 2026-10-31', 'Query exported 2026-11-02', 'Answered 2026-11-12', 'Closed 2026-11-15'],
+        qfull: (v) => 'Subject DEMO-1005 has an eGFR of 52 mL/min at screening on 2026-02-18. Protocol Section 4.2 requires ' + v + ' or more. Please confirm the result.',
+        qshort: (v) => 'DEMO-1005: eGFR 52 at screening is below ' + v + '. Please confirm the result.' }
+    ];
+  }
+
+  defaults() {
+    const finds = {};
+    this.fdefs().forEach((f) => { finds[f.id] = { status: f.base, wording: 'full', qRej: false, extra: [] }; });
+    return {
+      screen: 'inputs', drafting: false, showHelp: false, logOpen: false, log: [], toast: '',
+      rules: [
+        { id: 'R-01', rid: 'R-01', ver: 1, status: 'approved', value: '65' },
+        { id: 'R-02', rid: 'R-02', ver: 1, status: 'approved', value: '60' },
+        { id: 'R-03', rid: 'R-03', ver: 1, status: 'approved', value: '12 to 18' },
+        { id: 'R-04', rid: 'R-04', ver: 1, status: 'approved', value: '200' },
+        { id: 'R-05', rid: 'R-05', ver: 1, status: 'edited', value: 'before' },
+        { id: 'R-06', rid: 'R-06', ver: 1, status: 'needs', value: '50' }
+      ],
+      selRule: 'R-06', editing: false, editVal: '', covFilter: 'all',
+      finds: finds, selFind: 'F-014', editQ: false, dismissing: false, dismissReason: 'Data is correct as entered',
+      enrollDate: '2026-05-31', pub: { v1: null, v2: null }
+    };
+  }
+
+  st() { return Object.assign(this.defaults(), this.state || {}); }
+
+  tm(n) {
+    const m = 620 + n * 3;
+    const h = Math.floor(m / 60);
+    const mm = m % 60;
+    return '2026-12-16 ' + String(h).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+  }
+
+  act(patch, msg) {
+    const s = this.st();
+    const log = s.log.concat([{ n: s.log.length, text: msg }]);
+    this.setState(Object.assign({}, patch, { log: log }));
+  }
+
+  say(msg) {
+    this.setState({ toast: msg });
+    clearTimeout(this._tt);
+    this._tt = setTimeout(() => this.setState({ toast: '' }), 3800);
+  }
+
+  renderVals() {
+    const s = this.st();
+    const defs = this.rdefs();
+    const rules = s.rules;
+    const sText = { approved: 'Approved', edited: 'Edited', needs: 'Needs review', rejected: 'Rejected' };
+    const sCls = { approved: 'chip per', edited: 'chip per', needs: 'chip red', rejected: 'chip gry' };
+    const active = (r) => !!r && (r.status === 'approved' || r.status === 'edited');
+    const lab = (r) => (r.ver === 2 ? r.rid + ' (v2.0)' : r.rid);
+    const find = (rid, ver) => rules.find((r) => r.rid === rid && r.ver === ver);
+
+    const screens = [['inputs', 'Inputs'], ['rules', 'Rules'], ['coverage', 'Coverage'], ['findings', 'Findings'], ['amendment', 'Amendment']];
+    const nav = screens.map((x) => ({ label: x[1], cls: s.screen === x[0] ? 'navbtn on' : 'navbtn', go: () => this.setState({ screen: x[0], editing: false, dismissing: false, editQ: false }) }));
+
+    // ---------- rules
+    const sorted = rules.slice().sort((a, b) => (a.rid < b.rid ? -1 : a.rid > b.rid ? 1 : a.ver - b.ver));
+    const selR = rules.find((r) => r.id === s.selRule) || sorted[0];
+    const ruleRows = sorted.map((r) => ({
+      label: lab(r), verText: r.ver === 2 ? '2.0' : '1.0', title: defs[r.rid].title(r.value), type: defs[r.rid].type, sec: defs[r.rid].sec,
+      chipText: sText[r.status], chipCls: sCls[r.status], rowCls: r.id === selR.id ? 'rowg sel' : 'rowg',
+      pick: () => this.setState({ selRule: r.id, editing: false })
+    }));
+    const cnt = (k) => rules.filter((r) => r.status === k).length;
+    const d = defs[selR.rid];
+    const shownVal = s.editing ? s.editVal : selR.value;
+    const setRule = (patch, msg) => this.act({ rules: rules.map((x) => (x.id === selR.id ? Object.assign({}, x, patch) : x)), editing: false }, msg);
+    const sel = {
+      label: lab(selR) , chipText: sText[selR.status], chipCls: sCls[selR.status],
+      protoText: d.t[selR.ver], secPage: 'Section ' + d.sec + ', page ' + d.page[selR.ver],
+      lines: d.lines(shownVal).map((l) => ({ l: l })),
+      hasAssumption: !!d.assumption, assumption: d.assumption ? d.assumption(shownVal) : '',
+      isEditing: s.editing, notEditing: !s.editing, plabel: d.plabel, editVal: s.editVal,
+      opts: d.opts[selR.ver].map((v) => ({ v: v, on: v === s.editVal, cls: v === s.editVal ? 'btn pri' : 'btn', pick: () => this.setState({ editVal: v }) })),
+      approveOff: selR.status === 'approved', rejectOff: selR.status === 'rejected',
+      approve: () => setRule({ status: 'approved' }, 'Approved ' + lab(selR)),
+      reject: () => setRule({ status: 'rejected' }, 'Rejected ' + lab(selR) + '. It will not run.'),
+      edit: () => this.setState({ editing: true, editVal: selR.value }),
+      cancel: () => this.setState({ editing: false }),
+      save: () => setRule({ status: 'edited', value: s.editVal }, 'Edited ' + lab(selR) + ': ' + d.plabel.toLowerCase() + ' ' + selR.value + ' to ' + s.editVal)
+    };
+
+    // ---------- coverage
+    const reqs = [
+      { req: 'Age limit at screening', sec: '4.1', rid: 'R-01', changed: true },
+      { req: 'eGFR minimum at screening', sec: '4.2', rid: 'R-02' },
+      { req: 'Visit 2 window after Visit 1', sec: '6.3', rid: 'R-03', changed: true },
+      { req: 'Daily dose limit', sec: '8.1', rid: 'R-04', changed: true },
+      { req: 'Consent signed before the first dose', sec: '5.1', rid: 'R-05' },
+      { req: 'Negative pregnancy test before each dose', sec: '5.4', rid: 'R-06' },
+      { req: 'ECG at Visit 3 (new in 2.0)', sec: '6.4', rid: 'R-07', isNew: true },
+      { req: 'Follow-up call at week 2 (new in 2.0)', sec: '6.7', rid: 'R-08', isNew: true },
+      { req: 'Investigator judges the participant fit to continue', sec: '7.2', fixed: 'notcheck', reason: 'Needs clinical judgment' },
+      { req: 'Site staff are trained before enrolling', sec: '3.2', fixed: 'notcheck', reason: 'Training records are not in the data' },
+      { req: 'Washout of 28 days after prior therapy', sec: '4.3', fixed: 'notcheck', reason: 'Prior therapy stop date is not in the schema' },
+      { req: 'Medication use is recorded before screening', sec: '5.6', fixed: 'clarify', reason: 'The look-back window is ambiguous' }
+    ];
+    const cText = { covered: 'Covered by approved rule', clarify: 'Needs clarification', notcheck: 'Not checkable from available data' };
+    const cCl = { covered: 'chip code', clarify: 'chip per', notcheck: 'chip gry' };
+    const covAll = reqs.map((q) => {
+      let key = q.fixed, reason = q.reason || '', ruleId = null, ruleLabel = '';
+      if (!q.fixed) {
+        const v1 = find(q.rid, 1), v2 = find(q.rid, 2);
+        const one = q.isNew ? v2 : v1;
+        if (!one) { key = 'clarify'; reason = 'Added in protocol 2.0. Draft a rule on the Amendment screen.'; }
+        else {
+          ruleId = one.id; ruleLabel = lab(one);
+          if (active(one)) {
+            key = 'covered'; reason = 'Rule ';
+            if (q.changed && !active(v2)) { reason = 'Potentially stale: version 1.0 only, and protocol 2.0 changed this. Rule '; }
+          } else if (one.status === 'needs') { key = 'clarify'; reason = 'Rule waits for your review. Rule '; }
+          else { key = 'clarify'; reason = 'You rejected rule '; }
+        }
+      }
+      return { req: q.req, sec: q.sec, key: key, reason: reason, hasRule: !!ruleId, ruleLabel: ruleLabel,
+        chipText: cText[key], chipCls: cCl[key], goRule: () => this.setState({ screen: 'rules', selRule: ruleId, editing: false }) };
+    });
+    const n = (k) => covAll.filter((c) => c.key === k).length;
+    const cCovered = n('covered'), cClarify = n('clarify'), cNot = n('notcheck');
+    const group = { all: () => true, covered: (c) => c.key === 'covered', clarify: (c) => c.key === 'clarify', not: (c) => c.key === 'notcheck' };
+    const filters = [['all', 'All'], ['covered', 'Covered'], ['clarify', 'Needs clarification'], ['not', 'Not checkable']].map((f) => ({
+      label: f[1], cls: s.covFilter === f[0] ? 'btn pri' : 'btn', go: () => this.setState({ covFilter: f[0] }) }));
+    const tot = covAll.length;
+    const bar = [[cCovered, '#2c7a4b'], [cClarify, '#b4700d'], [cNot, '#8b94a1']].map((b) => ({ w: (100 * b[0] / tot) + '%', c: b[1] }));
+
+    // ---------- findings
+    const fst = s.finds;
+    const fT = { open: 'Open', reopened: 'Reopened', approved: 'Approved', exported: 'Exported', answered: 'Answered', closed: 'Closed', dismissed: 'Dismissed' };
+    const fC = { open: 'chip red', reopened: 'chip red', approved: 'chip code', exported: 'chip gry', answered: 'chip per', closed: 'chip code', dismissed: 'chip gry' };
+    const fdefs = this.fdefs();
+    const pubSet = s.pub.v2 || s.pub.v1;
+    const pubRules = pubSet ? pubSet.rules : [];
+    const findPub = (rid, ver) => pubRules.find((r) => r.rid === rid && r.ver === ver);
+    const activeName = s.pub.v2 ? 'V2' : s.pub.v1 ? 'V1' : 'none';
+    const evalF = (f) => {
+      const inst = findPub(f.rid, f.ver);
+      if (!inst) return { kind: 'held', inst: null, reason: 'The active Rule Set has no version of ' + f.rid + ' for protocol 2.0 yet, so this record is not checked. Resolve it on the Amendment screen and publish Rule Set V2.' };
+      if (!active(inst)) return { kind: 'held', inst: inst, reason: 'Rule ' + lab(inst) + ' is ' + sText[inst.status].toLowerCase() + ', so it does not run. Findings come only from approved rules.' };
+      if (!f.breaks(inst.value)) return { kind: 'clear', inst: inst, reason: 'With rule ' + lab(inst) + ' as published in the active Rule Set, this data does not break the rule.' };
+      return { kind: 'flagged', inst: inst, reason: '' };
+    };
+    const evals = {};
+    fdefs.forEach((f) => { evals[f.id] = evalF(f); });
+    const order = fdefs.slice().sort((a, b) => (evals[a.id].kind === 'flagged' ? 0 : 1) - (evals[b.id].kind === 'flagged' ? 0 : 1));
+    const nFlagged = fdefs.filter((f) => evals[f.id].kind === 'flagged').length;
+    const selF = fdefs.find((f) => f.id === s.selFind) || fdefs[0];
+    const dv = (f) => (evals[f.id].inst ? evals[f.id].inst.value : (f.ver === 2 ? '75' : defs[f.rid].opts[1][0]));
+    const findRows = order.map((f) => {
+      const k = evals[f.id].kind;
+      return { id: f.id, subj: f.subj, summary: f.summary(dv(f)), cls: f.id === selF.id ? 'item sel' : 'item',
+        chipText: k === 'held' ? 'Held' : k === 'clear' ? 'Not flagged' : fT[fst[f.id].status], chipCls: k === 'flagged' ? fC[fst[f.id].status] : 'chip gry',
+        pick: () => this.setState({ selFind: f.id, editQ: false, dismissing: false }) };
+    });
+    const fs = fst[selF.id];
+    const ev = evals[selF.id];
+    const inst = ev.inst;
+    const setF = (patch, msg, histLine) => {
+      const next = Object.assign({}, fst);
+      next[selF.id] = Object.assign({}, fs, patch, { extra: histLine ? fs.extra.concat([histLine]) : fs.extra });
+      this.act({ finds: next, editQ: false, dismissing: false }, msg);
+    };
+    const ver = inst ? inst.ver : selF.ver;
+    const stat = ev.kind === 'flagged' ? fs.status : null;
+    const histBase = selF.hist.concat(fs.extra).map((t) => ({ t: t }));
+    const fd = {
+      id: selF.id, subj: selF.subj, title: selF.title, val: selF.val, date: selF.date, tbl: selF.tbl,
+      chipText: ev.kind === 'held' ? 'Held' : ev.kind === 'clear' ? 'Not flagged' : fT[fs.status],
+      chipCls: ev.kind === 'flagged' ? fC[fs.status] : 'chip gry',
+      protoText: defs[selF.rid].t[ver] || defs[selF.rid].t[1],
+      ruleLine: 'Rule ' + (inst ? lab(inst) : selF.rid + ' (v2.0)') + ' - Section ' + defs[selF.rid].sec + ', page ' + (defs[selF.rid].page[ver] || defs[selF.rid].page[1]),
+      enrollLine: 'Record date ' + selF.enrolled + ' maps to V' + selF.ver + ' under the simulated effective-date rule.',
+      isHeld: ev.kind === 'held', isClear: ev.kind === 'clear', isFlagged: ev.kind === 'flagged', reason: ev.reason,
+      query: fs.wording === 'short' ? selF.qshort(dv(selF)) : selF.qfull(dv(selF)),
+      editQ: s.editQ, wording: fs.wording, qRej: fs.qRej, dismissing: s.dismissing, dismissReason: s.dismissReason,
+      canQuery: stat === 'open' || stat === 'reopened', isApproved: stat === 'approved', isExported: stat === 'exported', isAnswered: stat === 'answered', isDone: stat === 'closed' || stat === 'dismissed',
+      rejLabel: fs.qRej ? 'Undo reject' : 'Reject',
+      hist: histBase,
+      wordOpts: [['full', 'Full, with protocol section'], ['short', 'Short']].map((o) => ({
+        label: o[1], on: fs.wording === o[0], cls: fs.wording === o[0] ? 'btn pri' : 'btn',
+        pick: () => { const next = Object.assign({}, fst); next[selF.id] = Object.assign({}, fs, { wording: o[0] }); this.setState({ finds: next }); } })),
+      reasons: ['Data is correct as entered', 'Rule does not apply to this subject', 'Duplicate of another finding'].map((r) => ({
+        label: r, on: s.dismissReason === r, cls: s.dismissReason === r ? 'btn pri' : 'btn', pick: () => this.setState({ dismissReason: r }) })),
+      toggleEdit: () => this.setState({ editQ: !s.editQ }),
+      toggleRej: () => setF({ qRej: !fs.qRej }, (fs.qRej ? 'Undid the rejection of the query for ' : 'Rejected the query for ') + selF.id),
+      approveQ: () => setF({ status: 'approved' }, 'Approved the query for ' + selF.id + ' for export', 'Query approved for export 2026-12-16'),
+      exportQ: () => setF({ status: 'exported' }, 'Exported the query for ' + selF.id, 'Query exported 2026-12-16'),
+      startDismiss: () => this.setState({ dismissing: true }),
+      cancelDismiss: () => this.setState({ dismissing: false }),
+      confirmDismiss: () => setF({ status: 'dismissed' }, 'Dismissed ' + selF.id + ': ' + s.dismissReason, 'Dismissed 2026-12-16: ' + s.dismissReason),
+      markAnswered: () => setF({ status: 'answered' }, 'Marked ' + selF.id + ' as answered', 'Answered 2026-12-16'),
+      close: () => setF({ status: 'closed' }, 'Closed ' + selF.id, 'Closed 2026-12-16'),
+      reopen: () => setF({ status: 'reopened', qRej: false }, 'Reopened ' + selF.id, 'Reopened 2026-12-16')
+    };
+
+    // ---------- amendment
+    const amDefs = [
+      { kind: 'Changed', req: 'Age limit (4.1)', ba: '18 to 65, now 18 to 75', rid: 'R-01', nv: '75' },
+      { kind: 'Changed', req: 'Visit 2 window (6.3)', ba: '12 to 18 days, now 10 to 20 days', rid: 'R-03', nv: '10 to 20' },
+      { kind: 'Changed', req: 'Daily dose limit (8.1)', ba: '200 mg, now 250 mg', rid: 'R-04', nv: '250' },
+      { kind: 'Removed', req: 'Washout period (4.3)', ba: 'Requirement removed', rid: null },
+      { kind: 'New', req: 'ECG at Visit 3 (6.4)', ba: 'Added in 2.0', rid: 'R-07', nv: 'Visit 3' },
+      { kind: 'New', req: 'Follow-up call at week 2 (6.7)', ba: 'Added in 2.0', rid: 'R-08', nv: '2' }
+    ];
+    let aStale = 0, aWaiting = 0, aDone = 0;
+    const amRows = amDefs.map((a) => {
+      if (!a.rid) return { kind: a.kind, req: a.req, ba: a.ba, rid: 'No rule', chipText: 'No action', chipCls: 'chip gry', showAct: false, act: () => {}, actLabel: '' };
+      const v2 = find(a.rid, 2);
+      const row = { kind: a.kind, req: a.req, ba: a.ba, rid: a.rid };
+      if (!v2) {
+        if (a.kind === 'Changed') aStale++;
+        row.chipText = a.kind === 'Changed' ? 'Potentially stale' : 'No rule yet'; row.chipCls = a.kind === 'Changed' ? 'chip red' : 'chip gry';
+        row.showAct = true; row.actLabel = a.kind === 'Changed' ? 'Update rule' : 'Draft a rule';
+        row.act = () => {
+          const newId = a.rid + '@2';
+          this.act({ rules: rules.concat([{ id: newId, rid: a.rid, ver: 2, status: 'needs', value: a.nv }]) }, 'Drafted ' + a.rid + ' for protocol 2.0 (' + a.nv + '). It waits for your review.');
+          this.say('Drafted ' + a.rid + ' for protocol 2.0. Review it on the Rules screen.');
+        };
+      } else if (v2.status === 'needs') {
+        aWaiting++;
+        row.chipText = 'Waiting'; row.chipCls = 'chip per'; row.showAct = true; row.actLabel = 'Review rule';
+        row.act = () => this.setState({ screen: 'rules', selRule: v2.id, editing: false });
+      } else if (v2.status === 'rejected') {
+        aDone++;
+        row.chipText = 'Retired'; row.chipCls = 'chip gry'; row.showAct = false; row.act = () => {}; row.actLabel = '';
+      } else {
+        aDone++;
+        row.chipText = 'Resolved'; row.chipCls = 'chip code'; row.showAct = false; row.act = () => {}; row.actLabel = '';
+      }
+      return row;
+    });
+
+    // ---------- rule sets
+    const v1Rules = rules.filter((r) => r.ver === 1);
+    const sig = (arr) => JSON.stringify(arr.map((r) => [r.id, r.status, r.value]));
+    const v1Needs = v1Rules.filter((r) => r.status === 'needs').length;
+    const v1Changed = !!s.pub.v1 && sig(v1Rules) !== sig(s.pub.v1.rules);
+    const copyRules = (arr) => arr.map((r) => Object.assign({}, r));
+    const nRun = (arr) => arr.filter(active).length;
+    const publishV1 = () => this.act({ pub: Object.assign({}, s.pub, { v1: { rules: copyRules(v1Rules), n: nRun(v1Rules) } }) },
+      (s.pub.v1 ? 'Published changes to Rule Set V1' : 'Published Rule Set V1') + ' (' + nRun(v1Rules) + ' rules will run)');
+    const rs1 = {
+      cls: !s.pub.v1 ? 'chip per' : v1Changed ? 'chip per' : 'chip code',
+      text: !s.pub.v1 ? 'Draft' : v1Changed ? 'Published, changes not yet published' : 'Published',
+      hint: !s.pub.v1 ? (v1Needs > 0 ? v1Needs + ' rule' + (v1Needs > 1 ? 's' : '') + ' still need' + (v1Needs > 1 ? '' : 's') + ' review before this can be published.' : 'All rules are reviewed. Publishing lets the rules run on the snapshot.')
+        : v1Changed ? 'You changed a rule after publishing. Findings still come from the published version.' : nRun(s.pub.v1.rules) + ' rules run on the snapshot.',
+      label: s.pub.v1 ? 'Publish changes' : 'Publish Rule Set V1',
+      off: (!s.pub.v1 && v1Needs > 0) || (!!s.pub.v1 && (!v1Changed || v1Needs > 0)),
+      publish: publishV1
+    };
+    const nEff = Array.from(new Set(rules.map((r) => r.rid))).filter((rid) => active(find(rid, 2) || find(rid, 1))).length;
+    const noRuleYet = amRows.filter((r) => r.chipText === 'No rule yet').length;
+    const v2Ready = !!s.pub.v1 && aStale === 0 && aWaiting === 0 && noRuleYet === 0;
+    const rs2 = {
+      cls: s.pub.v2 ? 'chip code' : 'chip per', text: s.pub.v2 ? 'Published' : 'Draft',
+      hint: s.pub.v2 ? 'Findings now run on Rule Set V2. Version 1 is kept in the history.'
+        : !s.pub.v1 ? 'Publish Rule Set V1 on the Rules screen first.'
+        : v2Ready ? 'All affected rules are resolved. Publishing makes V2 the active Rule Set.'
+        : (aStale + aWaiting + noRuleYet) + ' rule' + ((aStale + aWaiting + noRuleYet) === 1 ? '' : 's') + ' still to resolve before V2 can be published.',
+      label: s.pub.v2 ? 'Published' : 'Publish Rule Set V2', off: !v2Ready || !!s.pub.v2,
+      publish: () => this.act({ pub: Object.assign({}, s.pub, { v2: { rules: copyRules(rules), n: nEff } }) }, 'Published Rule Set V2 (' + nEff + ' rules). Version 1 is kept in the history.')
+    };
+    const rsHist = [
+      { name: 'Rule Set V1', text: s.pub.v1 ? 'Published 2026-12-16, ' + s.pub.v1.n + ' rules' : 'Draft, not published' },
+      { name: 'Rule Set V2', text: s.pub.v2 ? 'Published 2026-12-16, ' + s.pub.v2.n + ' rules' : 'Draft, not published' }
+    ];
+
+    const logRows = s.log.slice().reverse().map((e) => ({ time: this.tm(e.n), text: e.text }));
+
+    return {
+      nav: nav,
+      isInputs: s.screen === 'inputs', isRules: s.screen === 'rules', isCoverage: s.screen === 'coverage', isFindings: s.screen === 'findings', isAmendment: s.screen === 'amendment',
+      showHelp: s.showHelp, hideHelp: () => this.setState({ showHelp: false }),
+      helpClosed: !s.showHelp, openHelp: () => this.setState({ showHelp: true }),
+      rs1: rs1, rs2: rs2, rsHist: rsHist, activeName: activeName, fHas: !!pubSet, fNone: !pubSet, goRules: () => this.setState({ screen: 'rules' }),
+      enrollVerNum: s.enrollDate >= '2026-06-01' ? '2' : '1',
+      uploadDemo: () => this.say('Demo only: this prototype uses the bundled sample protocol and amendment.'),
+      snapshotDemo: () => this.say('Demo only: this prototype uses the bundled synthetic snapshot.'),
+      drafting: s.drafting, draftLabel: s.drafting ? 'Drafting rules...' : 'Draft rules from protocol',
+      draftRules: () => {
+        this.setState({ drafting: true });
+        setTimeout(() => {
+          const cur = this.st().screen;
+          this.act({ drafting: false, screen: cur === 'inputs' ? 'rules' : cur }, 'Drafted 6 rules from protocol 1.0 for review');
+        }, 900);
+      },
+      ruleRows: ruleRows, nApproved: cnt('approved'), nEdited: cnt('edited'), nNeeds: cnt('needs'), nRejected: cnt('rejected'), nTotal: rules.length,
+      sel: sel, goCoverage: () => this.setState({ screen: 'coverage' }),
+      covRows: covAll.filter(group[s.covFilter]), filters: filters, bar: bar,
+      cCovered: cCovered, cClarify: cClarify, cNot: cNot, cTotal: tot,
+      findRows: findRows, fd: fd, nFlagged: nFlagged, goAmendment: () => this.setState({ screen: 'amendment' }),
+      amRows: amRows, aStale: aStale, aWaiting: aWaiting, aDone: aDone,
+      enrollVer: s.enrollDate >= '2026-06-01' ? '2.0' : '1.0',
+      enrollOpts: ['2026-05-31', '2026-06-01', '2026-06-02'].map((v) => ({ v: v, on: s.enrollDate === v, cls: s.enrollDate === v ? 'btn pri' : 'btn', pick: () => this.setState({ enrollDate: v }) })),
+      logOpen: s.logOpen, toggleLog: () => this.setState({ logOpen: !s.logOpen }), logCount: s.log.length, logEmpty: s.log.length === 0, logRows: logRows,
+      toast: s.toast, hasToast: !!s.toast
+    };
+  }
+}
+
+</script></body></html>
